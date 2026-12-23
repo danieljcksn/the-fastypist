@@ -80,14 +80,14 @@ test.describe("the result", () => {
   });
 
   test("three digits run at 0.8 of the hero", async ({ page }) => {
-    await withText(page, Array.from({ length: 12 }, () => "abcdefgh"));
+    // 40 ms a key caps the speed near 300 WPM, short of the fourth digit.
+    const words = Array.from({ length: 3 }, () => "abcdefgh");
+    await withText(page, words);
     await page.goto("/");
     await ready(page);
-    await typeText(page, Array.from({ length: 12 }, () => "abcdefgh").join(" "));
+    await typeText(page, words.join(" "), 40);
     await expect(result(page)).toBeVisible();
-    const digits = await page.locator(".rs-n").getAttribute("data-digits");
-    expect(Number(digits)).toBeGreaterThanOrEqual(3);
-    if (digits !== "3") return;
+    await expect(page.locator(".rs-n")).toHaveAttribute("data-digits", "3");
     const size = await page.locator(".rs-n").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
     expect(size).toBeCloseTo(320 * 0.8, 1);
   });
